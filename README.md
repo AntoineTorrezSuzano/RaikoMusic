@@ -2,15 +2,15 @@
 <h1 align="center">RaikoMusics</h1>
 
 <p align="center">
-  <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License"></a>
-  <a href="https://github.com/AntoineTorrezSuzano/RaikoMusics/blob/main/.github/workflows/main.yml"><img src="https://img.shields.io/github/actions/workflow/status/AntoineTorrezSuzano/RaikoMusics/main.yml" alt="Issues"></a>
+  <a href="https://www.gnu.org/licenses/gpl-3.0.en.html"><img src="https://img.shields.io/badge/License-GPLv3-yellow.svg" alt="License"></a>
+  <a href="https://github.com/YumeParin/RaikoMusics/blob/main/.github/workflows/main.yml"><img src="https://img.shields.io/github/actions/workflow/status/YumeParin/RaikoMusics/main.yml" alt="Issues"></a>
 </p>
 </div>
 
 <h3 align="center">
 RaikoMusics is a lightweight music streaming application designed for simplicity and speed. It provides an intuitive interface for users to listen to music and for artists to publish their work.
 
-Primarily, RaikoMusics serves as a learning project to explore and implement various DevOps technologies. With the first stable version now online, the project provides a solid foundation for many future enhancements, such as upgrading the audio streaming from HTTP range requests to HLS (HTTP Live Streaming), implementing user management, adding playlist creation, developing a recommendation algorithm, and much more!
+Primarily, RaikoMusics serves as a learning project to explore and implement various DevOps technologies. With the first stable version now online, the project provides a solid foundation for many future improvements, such as upgrading the audio streaming from <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Range_requests">HTTP range requests</a> to <a href="https://en.wikipedia.org/wiki/HTTP_Live_Streaming">HLS</a>, implementing user management, adding playlist creation, developing a recommendation algorithm, and much more!
 
 </h3>
 
@@ -41,13 +41,13 @@ Primarily, RaikoMusics serves as a learning project to explore and implement var
 RaikoMusics is composed of several distinct services that work together, all managed by `docker-compose`. This separation makes the system easier to maintain and scale.
 
 - **`RaikoMusicsAPI`**: The central API, built with Node.js and Express, that handles core logic like file uploads and music metadata.
-- **`AudioStreamServer`**: A simple and efficient Nginx server dedicated to streaming audio files to the clients.
+- **`AudioStreamServer`**: An Nginx server dedicated to streaming audio files to the clients using <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Range_requests">HTTP range requests</a>
 - **`raikoMusicsWeb`**: A static web server that hosts the frontend for the web player and the management interface.
 - **`raikomusics`**: The native desktop application built with Electron, which provides the same experience as the web client in a standalone app.
 
 ## Technology Stack
 
-- **Backend API**: Node.js, Express
+- **Backend API**(RaikoMusicsAPI only): Node.js, Express
 - **Web Server / Reverse Proxy**: Nginx (used as the main reverse proxy for the server and for serving audio files within the `AudioStreamServer` container)
 - **Frontend**: HTML5, CSS3, JavaScript
 - **Desktop App**: Electron
@@ -68,6 +68,8 @@ Please ensure you have the following software installed on your server:
 - [Nginx](https://www.nginx.com/resources/wiki/start/topics/tutorials/install/)
 - [npm](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm)
 
+To use **GitHub** action you also need to configure SSH keys in your server and inside GitHub Actions Secrets.
+
 ---
 
 ## Installation and Execution
@@ -76,7 +78,7 @@ Follow these steps in order to get the platform running.
 
 ### 1\. Configure Nginx Reverse Proxy
 
-Before launching the application, you must configure Nginx to correctly route requests to the different services running in Docker.
+Before launching the application, you must configure Nginx **inside your server** to correctly route requests to the different services running in Docker.
 
 1.  **Create an Nginx configuration file:**
 
@@ -149,9 +151,9 @@ Before launching the application, you must configure Nginx to correctly route re
 
 ---
 
-## Configuration (Crucial Step)
+## Configuration
 
-⚠️ **Important**: The project's frontend code contains hardcoded IP addresses from the original development environment (e.g., `https://35.79.6.219`). You **must** replace these with your server's IP address or domain name for the application to work correctly.
+⚠️ **Important**: The frontend need the server IP to work correctly. You **must** replace [raikoMusicsWeb/web/data.json](https://github.com/YumeParin/RaikoMusics/blob/main/raikoMusicsWeb/web/data.json) file's constant with your server's IP address or domain name for the application to work correctly.
 
 ---
 
@@ -187,9 +189,14 @@ Here are the available API endpoints:
 - **Description**: Deletes a song from the server using its unique ID.
 - **Example**: `/api/music/delete/12345`
 
+#### Where are unique ID of the musics ?
+
+The IDs are not display in the music's metadata.json but instead are the name of their folders
+You can see the name of the musics folders at the address `http://your_server_IP/musicstream/`
+
 ### How File Streaming Works
 
-When you upload a song via the `POST /api/music/upload` endpoint, the files are saved into a local Docker volume (`/var/www/music/`). This volume is shared with the `AudioStreamServer` container, which exposes its contents directly. This allows the frontend to access and stream the audio files from the following path: `http://your_server_IP/musicstream/`
+When you upload a song via the `POST /api/music/upload` endpoint, the files are saved into a local Docker volume (`/var/www/music/`). This volume is shared with the `AudioStreamServer` container, which exposes its contents directly. This allows your frontend to access and stream the audio files from the following path: `http://your_server_IP/musicstream/`
 
 ---
 
@@ -199,4 +206,4 @@ The project includes a `deploy.sh` script to facilitate deployment to a producti
 
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE](https://github.com/AntoineTorrezSuzano/RaikoMusics/blob/main/LICENSE) file for more details.
+This project is licensed under the GPLv3 License. See the [LICENSE](https://github.com/YumeParin/RaikoMusics/blob/main/LICENSE) file or [GPLv3](https://www.gnu.org/licenses/gpl-3.0.en.html) for more details.
